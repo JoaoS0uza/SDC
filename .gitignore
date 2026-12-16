@@ -103,3 +103,43 @@ data/
 .DS_Store
 Thumbs.db
 EOF
+
+cat >> .gitignore <<'EOF'
+
+# Development and temporary files
+/PROMPT_*.txt
+/diagnostico_*.py
+/teste_*.py
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment and security
+.env
+.env.*
+!.env.example
+/publisher/keys/
+*.key
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Compiled distributions
+dist/
+*.exe
+*.msi
+EOF
