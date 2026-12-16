@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajuda — Portal de Tratativas</title>
+<link rel="icon" type="image/png" href="/SDCTratativas/favicon.png?v=6">
+<link rel="icon" type="image/svg+xml" href="/SDCTratativas/favicon.svg?v=4">
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #E1E5EA;
+         margin: 0; color: #1E2A38; }
+  header { background: #1E2A38; color: #FFF; padding: 12px 20px;
+           display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  /* Logo: a imagem oficial do app, sem backplate/borda */
+  header .logo { height: 42px; display: block; }
+  header .logo:hover { background: #2B62C0; }
+  header nav { display: flex; gap: 4px; }
+  header nav a { color: #C9D6E3; text-decoration: none; font-size: 13px;
+                 padding: 6px 10px; border-radius: 5px; }
+  header nav a:hover { background: #2B3E55; color: #FFF; }
+  header h1 { font-size: 17px; margin: 0; flex: 1; }
+  main { max-width: 720px; margin: 24px auto; padding: 0 20px; }
+  .abas { display: flex; gap: 6px; margin-bottom: 14px; }
+  .abas button { border: 0; border-radius: 6px 6px 0 0; padding: 9px 18px;
+                 font-size: 14px; cursor: pointer; background: #DDE3EA;
+                 color: #44546A; }
+  .abas button.ativa { background: #FFF; color: #1E2A38; font-weight: 600;
+                       box-shadow: 0 -1px 4px rgba(0,0,0,.08); }
+  .painel { background: #FFF; border-radius: 0 8px 8px 8px; padding: 20px 24px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .aba { display: none; }
+  .aba.ativa { display: block; }
+  .painel h2 { font-size: 16px; margin: 0 0 10px; }
+  .painel p, .painel li { font-size: 14px; color: #44546A; line-height: 1.55; }
+  .painel ul { margin: 6px 0 0; padding-left: 20px; }
+  label { display: block; font-size: 13px; margin: 12px 0 4px; color: #44546A; }
+  input[type=text], textarea, select { width: 100%; box-sizing: border-box;
+    padding: 9px; border: 1px solid #C6CFD9; border-radius: 6px;
+    font-family: inherit; font-size: 14px; background: #FFF; color: #1E2A38; }
+  textarea { min-height: 110px; resize: vertical; }
+  .radios { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+  .radios label { display: flex; align-items: center; gap: 5px; margin: 0;
+                  font-size: 14px; }
+  .check { display: flex; align-items: center; gap: 8px; margin: 14px 0;
+           font-size: 14px; color: #44546A; }
+  .btn { border: 0; border-radius: 6px; background: #1F6FEB; color: #FFF;
+         padding: 10px 22px; font-size: 14px; cursor: pointer; }
+  .btn:hover { background: #388BFD; }
+  .btn:disabled { background: #98A4B3; cursor: default; }
+  .resultado { margin-top: 14px; padding: 10px 14px; border-radius: 6px;
+               font-size: 14px; display: none; }
+  .resultado.ok { display: block; background: #E4F5E9; color: #1E6B34;
+                  border: 1px solid #B9E4C7; }
+  .resultado.erro { display: block; background: #FBE7E7; color: #8C2B2B;
+                    border: 1px solid #F2C1C1; }
+  .nota { font-size: 12px; color: #98A4B3; margin-top: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="/SDCTratativas/home" title="Ir para a Home">
+    <img class="logo" src="/SDCTratativas/logo.png" alt="SDC">
+  </a>
+  <nav>
+    <a href="/SDCTratativas/home">Home</a>
+    <a href="/SDCTratativas/ajuda">Ajuda</a>
+  </nav>
+  <h1>Ajuda</h1>
+</header>
+
+<main>
+  <div class="abas">
+    <button class="ativa" data-aba="sobre" onclick="trocarAba(this)">Sobre</button>
+    <button data-aba="feedback" onclick="trocarAba(this)">Feedback</button>
+    <button data-aba="suporte" onclick="trocarAba(this)">Contatar Suporte</button>
+  </div>
+
+  <div class="painel">
+    <!-- SOBRE -->
+    <div class="aba ativa" id="aba-sobre">
+      <h2>Sobre o portal</h2>
+      <p>O Portal de Tratativas permite acompanhar os pedidos (PCs/SCs) do
+        seu setor: status atual, datas prometidas, itens e o histórico de
+        tratativas feitas pelo setor de compras.</p>
+      <ul>
+        <li>Cada setor enxerga <b>apenas os seus próprios pedidos</b> —
+          identificados pelo setor solicitante na planilha de
+          monitoramento.</li>
+        <li>O setor <b>compras</b> enxerga todos os pedidos.</li>
+        <li>Use a <b>busca</b> para encontrar um pedido pelo número (PC ou
+          SC) ou fornecedor, e <b>Detalhes</b> para ver itens, histórico e
+          comentar.</li>
+        <li><b>☆ Acompanhar</b> marca um pedido para receber aviso em tempo
+          real quando a tratativa mudar.</li>
+        <li>Comentários aparecem para o setor de compras no histórico do
+          pedido.</li>
+      </ul>
+    </div>
+
+    <!-- FEEDBACK -->
+    <div class="aba" id="aba-feedback">
+      <h2>Envie seu feedback</h2>
+      <form onsubmit="return enviarFeedback(event, 'form-feedback')">
+        <label>Tipo</label>
+        <div class="radios">
+          <label><input type="radio" name="cat" value="elogio" checked> Elogio</label>
+          <label><input type="radio" name="cat" value="problema"> Problema</label>
+          <label><input type="radio" name="cat" value="sugestao"> Sugestão</label>
+        </div>
+        <label>Mensagem</label>
+        <textarea name="mensagem" required
+          placeholder="Conte o que está acontecendo ou sua ideia…"></textarea>
+        <div class="check">
+          <input type="checkbox" name="allow_contact" checked>
+          <span>Autorizo retorno sobre este feedback</span>
+        </div>
+        <button class="btn" type="submit">Enviar feedback</button>
+        <div class="resultado" id="form-feedback-resultado"></div>
+        <div class="nota">O envio é feito pelo servidor, sem expor seu
+          e-mail. Se autorizou o retorno, informe como contatá-lo na
+          mensagem.</div>
+      </form>
+    </div>
+
+    <!-- SUPORTE -->
+    <div class="aba" id="aba-suporte">
+      <h2>Contatar suporte</h2>
+      <form onsubmit="return enviarFeedback(event, 'form-suporte')">
+        <label>Descreva o problema ou a dúvida</label>
+        <textarea name="mensagem" required
+          placeholder="Ex.: não consigo ver os pedidos do meu setor / esqueci se tenho acesso…"></textarea>
+        <label>Seu nome (opcional — para retorno)</label>
+        <input type="text" name="nome" placeholder="ex.: Maria Silva">
+        <div class="check">
+          <input type="checkbox" name="allow_contact" checked>
+          <span>Quero ser contatado(a) sobre este chamado</span>
+        </div>
+        <button class="btn" type="submit">Enviar para o suporte</button>
+        <div class="resultado" id="form-suporte-resultado"></div>
+        <div class="nota">O suporte é o setor de compras. Para urgências,
+          use o telefone/ramal interno.</div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<script>
+function trocarAba(botao) {
+  document.querySelectorAll(".abas button").forEach(b => b.classList.remove("ativa"));
+  document.querySelectorAll(".aba").forEach(a => a.classList.remove("ativa"));
+  botao.classList.add("ativa");
+  document.getElementById("aba-" + botao.dataset.aba).classList.add("ativa");
+}
+
+async function enviarFeedback(ev, formId) {
+  ev.preventDefault();
+  const form = ev.target;
+  const resultado = document.getElementById(formId + "-resultado");
+  const btn = form.querySelector("button[type=submit]");
+  const dados = new FormData();
+  const cat = form.querySelector("input[name=cat]");
+  dados.append("categoria", cat ? form.querySelector("input[name=cat]:checked").value : "suporte");
+  dados.append("mensagem", form.querySelector("textarea[name=mensagem]").value);
+  const nome = form.querySelector("input[name=nome]");
+  dados.append("nome", nome ? nome.value : "");
+  dados.append("allow_contact", form.querySelector("input[name=allow_contact]").checked ? "1" : "");
+  btn.disabled = true;
+  resultado.className = "resultado";
+  try {
+    const r = await fetch("/SDCTratativas/ajuda/feedback",
+                          { method: "POST", body: dados });
+    const resp = await r.json();
+    if (r.ok) {
+      resultado.textContent = "Enviado com sucesso. Obrigado!";
+      resultado.classList.add("ok");
+      form.reset();
+    } else {
+      resultado.textContent = resp.error || "Não foi possível enviar.";
+      resultado.classList.add("erro");
+    }
+  } catch (e) {
+    resultado.textContent = "Erro de conexão. Tente novamente.";
+    resultado.classList.add("erro");
+  }
+  btn.disabled = false;
+  return false;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+# CONTEXTO — SDC v2.0.0 (SNF Flopam do Brasil)
+
+## Identidade
+- **Projeto:** SDC — Sistema Definitivo de Compras v2.0.0
+- **Stack:** Servidor FastAPI + SQLite/FTS5 + Cliente PyQt6 + Publisher PyQt6 (assinatura Ed25519)
+- **Plataforma:** Windows, rede interna, pastas Z:\PURCHASES
+- **Auth:** Windows user header (X-Windows-User), auto-cadastro como 'user', promoção a 'admin' com regra de segurança (precisa ter acessado antes)
+- **Banco:** SQLite + FTS5 + WAL, singleton thread-safe, foreign_keys=ON
+- **Deploy:** PyInstaller + Inno Setup (não Docker, não MSI)
+
+## Estado Atual (Release Candidate)
+Todas as features planejadas estão implementadas e funcionando. Nenhum bug crítico conhecido.
+
+### Servidor (FastAPI, porta 8000)
+- Endpoints REST: /api/health, /api/search (FTS5), /api/followup, /api/sync, /api/feedback, /api/admin/*, /api/updates/*
+- WebSocket para notificações em tempo real (ConnectionManager com asyncio.Lock)
+- Watchdog de pastas Z: (indexação automática de PDFs em background)
+- Sync SharePoint em threadpool (evita deadlock COM)
+- Canal de atualizações: publish/retract/download/report/adoption, key pinning Ed25519, anti-downgrade, auditoria em audit.log
+- Envio de e-mail anônimo via Outlook COM (feedback/suporte)
+- Config sensível via env vars: SNF_SP_USER, SNF_SP_PASS, SNF_EXCEL_PATH
+
+### Cliente (PyQt6)
+- Temas claro/escuro + cor de destaque configurável (5 cores) via QSS dinâmico
+- Aba Consulta: busca FTS5, cópia com caminhos >260 chars, seleção em massa, busca Outlook nativa via COM
+- Aba Follow-up: grid de PCs, cards HTML no histórico, ícones vetoriais, calendário estilizado (cor de destaque), filtros client-side, notificação WebSocket de updates externos
+- Aba Configurações: 4 páginas estilo Excel (Geral, Aparência, Consulta/Caminhos, Servidor/Cache)
+- Aba Admin: 5 páginas (Usuários, Servidor, Segurança, Manutenção, Logs), acesso restrito a role 'admin', senha SHA-256 para ações destrutivas
+- Feedback/Suporte: 4 categorias, anônimo por padrão, envio por e-mail
+- Atualizações automáticas: verificação a cada 6h, download com progresso, verificação SHA-256 + Ed25519
+- Cache local offline (SQLite), inicialização com Windows (HKCU), restaurar última aba
+- Workers threads para TODAS as operações de I/O
+- Acessibilidade: densidade de tabelas, alto contraste, redução de animações
+
+### Publisher (só máquina do dev)
+- GUI PyQt6, assinatura Ed25519, key pinning automático na primeira publicação
+
+### Testes
+- 17 arquivos pytest: API, servidor, cliente, UI (followup, consulta, main, admin), updater, update store, sync, feedback, admin delete, caminhos longos
+
+## Decisões de Arquitetura (NÃO MUDAR sem discussão)
+1. SQLite + FTS5 (zero config, volume atual é baixo)
+2. Auth por Windows user header (sem senha, zero friction)
+3. Sync SharePoint via COM + Excel aberto (fallback .xlsb)
+4. Canal de updates próprio (não Microsoft Store, não auto-update silencioso)
+5. PyInstaller + Inno Setup (não Docker, não MSI)
+6. PyQt6 (não Electron, não web app)
+
+## Regras para mim (Kimi)
+1. NUNCA remova funcionalidades existentes sem confirmação explícita.
+2. SEMPRE mantenha compatibilidade com o schema SQLite atual.
+3. SEMPRE use worker threads para I/O na UI.
+4. SEMPRE escape HTML em conteúdo dinâmico (função `_escape_html`).
+5. SEMPRE valide inputs antes de enviar ao servidor.
+6. SEMPRE mantenha os exception handlers existentes.
+7. SEMPRE teste com pytest após alterações significativas.
+8. SEMPRE use tipagem completa (mypy --strict).
+9. NUNCA distribua a chave privada do Publisher.
+10. NUNCA hardcode credenciais.
+11. SEMPRE use variáveis de ambiente para config sensível.
+
+## Diretório do projeto
+`/mnt/agents/output/snf_compras/`
+
+## Pendente
+Nenhum. Sistema em Release Candidate. Possíveis melhorias futuras (não urgentes):
+- Cache de resultados FTS5 no cliente
+- Exportar relatório de follow-up para Excel/PDF
+- Dashboard com métricas de compras
+- Notificações por e-mail de lembretes
+- Integração com sistema de aprovação de PCs
+
+## Documentação completa
+- `README.md` — visão geral, instalação, API, troubleshooting
+- `PROMPT_PROXIMAS_SESSOES.txt` — contexto detalhado para futuras sessões
+
+---
+*Prompt de entrada de sessão — cole no início do chat*

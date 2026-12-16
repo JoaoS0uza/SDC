@@ -1,0 +1,167 @@
+# ============================================================
+#  pyproject.toml
+#  Configuracao centralizada do projeto SNF Compras.
+#  Build, dependencias, entry points e ferramentas de qualidade.
+# ============================================================
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "snf-compras"
+version = "2.0.0"
+description = "Sistema cliente/servidor para consulta e follow-up de ordens de compra SNF Flopam do Brasil"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Proprietary — Uso interno SNF Flopam do Brasil"}
+authors = [
+    {name = "TI Flopam do Brasil"}
+]
+keywords = ["snf", "compras", "ordens-de-compra", "fastapi", "pyqt6"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Internal",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: Microsoft :: Windows",
+    "Topic :: Office/Business",
+]
+
+# Dependencias comuns (instaladas em ambos os ambientes)
+dependencies = [
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+server = [
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.8.0",
+    "watchdog>=4.0.0",
+    "pyxlsb>=1.0.10",
+    "pywin32>=311; platform_system=='Windows'",
+    "pypdf>=4.2.0",
+    "ldap3>=2.9",
+    "jinja2>=3.1",
+    "Office365-REST-Python-Client>=2.5.0",
+]
+client = [
+    "PyQt6>=6.5.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=5.0.0",
+    "pytest-asyncio>=0.23.0",
+    "mypy>=1.10.0",
+    "ruff>=0.5.0",
+    "httpx>=0.27.0",  # Para TestClient do FastAPI
+]
+all = [
+    "snf-compras[server,client,dev]"
+]
+
+[project.scripts]
+snf-client = "client.main:main"
+snf-server = "server.main:main"
+
+[project.urls]
+Homepage = "https://github.com/snf-flopam/snf-compras"
+Issues = "https://github.com/snf-flopam/snf-compras/issues"
+
+# ============================================================
+#  SETUPTOOLS
+# ============================================================
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["client*", "server*"]
+exclude = ["tests*", "build*", "dist*", "venv*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.json", "*.txt", "*.md"]
+
+# ============================================================
+#  PYTEST
+# ============================================================
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "--strict-markers",
+    "--tb=short",
+    "-v",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "windows: marks tests that require Windows APIs",
+]
+
+# ============================================================
+#  MYPY
+# ============================================================
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+ignore_missing_imports = true
+exclude = [
+    "venv/",
+    "build/",
+    "dist/",
+]
+
+# ============================================================
+#  RUFF (LINT + FORMAT)
+# ============================================================
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+indent-width = 4
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # Pyflakes
+    "I",   # isort
+    "N",   # pep8-naming
+    "D",   # pydocstyle
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+]
+ignore = [
+    "D100",  # Missing docstring in public module
+    "D104",  # Missing docstring in public package
+    "D203",  # 1 blank line required before class docstring
+    "D212",  # Multi-line docstring summary should start at first line
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"

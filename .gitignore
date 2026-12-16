@@ -1,0 +1,105 @@
+# ============================================================
+#  .gitignore
+#  Arquivos e diretorios a serem ignorados pelo Git
+# ============================================================
+
+# Ambientes virtuais
+venv/
+env/
+.venv/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Build / distribuicao
+build/
+dist/
+spec/
+*.egg-info/
+*.egg
+*.whl
+
+# Bancos de dados e dados locais
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+data/
+
+# Logs
+*.log
+logs/
+
+# PyInstaller
+*.spec
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Testes / cobertura
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Arquivos temporarios
+*.tmp
+*.bak
+*.old
+
+cat << 'EOF' > .gitignore
+# Ambientes virtuais Python
+venv/
+build_venv/
+.venv/
+env/
+
+# Cache do Python e empacotamento
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.pytest_cache/
+
+# Builds e instaladores gerados (PyInstaller / Inno Setup)
+build/
+dist/
+installer/Output/
+
+# Logs e dados locais de execução
+logs/
+*.log
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Variáveis de ambiente e credenciais
+.env
+.env.*
+*.pem
+*.key
+
+# Configurações de IDEs e Sistema Operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+EOF

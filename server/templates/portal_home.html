@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal de Tratativas</title>
+<link rel="icon" type="image/png" href="/SDCTratativas/favicon.png?v=6">
+<link rel="icon" type="image/svg+xml" href="/SDCTratativas/favicon.svg?v=4">
+<style>
+  /* Fundo no tom do overlay de detalhes (cinza) — brancos se destacam */
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #B4B8BE;
+         margin: 0; color: #1E2A38; }
+  header { background: #1E2A38; color: #FFF; padding: 12px 20px;
+           display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  /* Logo: a imagem oficial do app, sem backplate/borda */
+  header .logo { height: 42px; display: block; }
+  header nav { display: flex; gap: 4px; }
+  header nav a { color: #C9D6E3; text-decoration: none; font-size: 13px;
+                 padding: 6px 10px; border-radius: 5px; }
+  header nav a:hover { background: #2B3E55; color: #FFF; }
+  header h1 { font-size: 17px; margin: 0; flex: 1; }
+  header .info { font-size: 12px; color: #9FB3C8; }
+  header > a { color: #9FB3C8; font-size: 12px; }
+  #busca { margin: 16px 20px 0; padding: 10px; width: calc(100% - 40px);
+           box-sizing: border-box; border: 1px solid #C6CFD9;
+           border-radius: 6px; font-size: 15px; }
+  .barra-filtro { margin: 8px 20px 0; font-size: 13px; color: #44546A; }
+  #resumo { margin: 8px 20px; font-size: 12px; color: #62748A; }
+  /* Cartao: coluna estreita + padding generoso = formato vertical
+     natural (altura vem do conteudo, nao de altura forcada) */
+  #cards { display: grid; gap: 16px; padding: 16px 20px 30px;
+           grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  /* Cor do card segue o status de follow-up (borda grossa) */
+  /* Card branco sobre o fundo cinza — sombra separa, SEM borda.
+     position:relative para a estrela ficar no canto (absolute). */
+  /* Cartao de indice: branco, divisoria, padding generoso (UX).
+     Altura natural pelo conteudo — sem altura minima forcada. */
+  .card { background: #FFF; border-radius: 10px; padding: 16px;
+          box-shadow: 0 2px 7px rgba(30,42,56,.30);
+          border-left: 6px solid #999; position: relative;
+          display: flex; flex-direction: column; }
+  /* Estrela de acompanhar: canto superior direito do card, clicavel */
+  .card .estrela { position: absolute; top: 8px; right: 10px;
+                   color: #E3A008; font-size: 20px; cursor: pointer;
+                   user-select: none; line-height: 1; z-index: 2; }
+  .card .estrela:hover { transform: scale(1.25); }
+  /* Cinza visivel no card branco (mesma familia do tom do fundo) */
+  .card .estrela.vazia { color: #8A919C; }
+  /* Acompanhado marca apenas pela estrela preenchida (sem contorno) */
+  /* Hierarquia visual do card (UX: titulo > fornecedor > metadados >
+     badges > acao no rodape) */
+  /* Espaco a direita reservado para a estrela (nao invade o texto) */
+  .c-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+            padding-right: 30px; }
+  .c-num { font-weight: 700; font-size: 18px; }
+  .c-sc { color: #1F6FEB; font-size: 12px; font-weight: 600; }
+  .c-forn { margin-top: 4px; font-size: 15px; font-weight: 600;
+            color: #1E2A38; }
+  .c-div { border: 0; border-top: 1px solid #E7EBF0; margin: 12px 0 0; }
+  .c-meta { margin-top: 8px; font-size: 13px; color: #44546A;
+            display: flex; flex-direction: column; gap: 2px; }
+  /* Rotulo colado no valor (sem min-width — era ele o espacamento) */
+  .c-rot { color: #98A4B3; font-size: 11px; text-transform: uppercase;
+           letter-spacing: .3px; margin-right: 4px; }
+  .c-badges { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .c-acao { margin-top: auto; padding-top: 14px; }
+  .status { display: inline-block; padding: 3px 10px;
+            border-radius: 12px; color: #FFF; font-size: 12px;
+            font-weight: 600; }
+  /* Status da planilha: contorno discreto (FU é o protagonista) */
+  .status.plan { background: #FFF; color: #44546A; border: 1.5px solid; }
+  .btn { margin-top: 10px; padding: 6px 12px; border: 0; border-radius: 5px;
+         background: #1F6FEB; color: #FFF; font-size: 12px; cursor: pointer; }
+  .btn:hover { background: #388BFD; }
+  .btn.sec { background: #62748A; }
+  .btn.recebido { background: #2DA44E; }
+  .vazio { padding: 40px 20px; text-align: center; color: #62748A; }
+  .erro-api { padding: 20px; color: #A33; }
+  /* Painel de detalhe */
+  #detalhe { position: fixed; top: 0; right: 0; width: min(480px, 100%);
+             height: 100%; background: #FFF; box-shadow: -3px 0 14px
+             rgba(0,0,0,.25); padding: 18px; overflow-y: auto;
+             display: none; box-sizing: border-box; }
+  #detalhe.aberto { display: block; }
+  #detalhe h2 { font-size: 16px; margin: 0 40px 4px 0; }
+  #detalhe .fechar { position: absolute; top: 10px; right: 12px;
+                     border: 0; background: none; font-size: 22px;
+                     cursor: pointer; color: #62748A; }
+  #detalhe h3 { font-size: 13px; margin: 18px 0 6px; color: #1E2A38;
+                border-bottom: 1px solid #E2E8F0; padding-bottom: 4px; }
+  .item { font-size: 13px; padding: 4px 0; display: flex;
+          align-items: center; gap: 8px; }
+  .item .ok { color: #2DA44E; }
+  .hist { font-size: 13px; padding: 6px 0; border-bottom: 1px dashed #E2E8F0; }
+  .hist .quem { color: #1F6FEB; font-weight: 600; }
+  .hist .quando { color: #98A4B3; font-size: 11px; }
+  .hist .obs { margin-top: 2px; white-space: pre-wrap; }
+  /* Botao apagar entrada do historico (discreto) */
+  .btn-apagar { border: 0; background: none; color: #B04A4A;
+                font-size: 13px; cursor: pointer; margin-left: 8px;
+                padding: 0 4px; border-radius: 4px; line-height: 1; }
+  .btn-apagar:hover { background: #F6E3E3; color: #8C2B2B; }
+  /* Comentarios: bolha de conversa (diferente de evento de tratativa) */
+  .msg { background: #E8F0FE; border: 1px solid #C7DBF6; border-radius: 10px;
+         padding: 8px 12px; margin: 8px 0; }
+  .msg .msg-topo { font-size: 11px; color: #62748A; margin-bottom: 3px;
+                   display: flex; justify-content: space-between; gap: 8px; }
+  .msg .msg-topo .quem { color: #1F6FEB; font-weight: 600; }
+  .msg .msg-corpo { font-size: 13px; white-space: pre-wrap; color: #1E2A38; }
+  #comentario { width: 100%; box-sizing: border-box; min-height: 70px;
+                border: 1px solid #C6CFD9; border-radius: 6px;
+                padding: 8px; font-family: inherit; font-size: 13px; }
+  #overlay { position: fixed; inset: 0; background: rgba(0,0,0,.3);
+             display: none; }
+  #overlay.aberto { display: block; }
+  /* Toast */
+  #toast { position: fixed; bottom: 20px; right: 20px; background: #1E2A38;
+           color: #FFF; padding: 12px 18px; border-radius: 8px;
+           box-shadow: 0 4px 14px rgba(0,0,0,.35); font-size: 14px;
+           display: none; z-index: 50; cursor: pointer; }
+  #toast.mostra { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <a href="/SDCTratativas/home" title="Ir para a Home">
+    <img class="logo" src="/SDCTratativas/logo.png" alt="SDC">
+  </a>
+  <nav>
+    <a href="/SDCTratativas/home">Home</a>
+    <a href="/SDCTratativas/ajuda">Ajuda</a>
+  </nav>
+  <h1>Tratativas</h1>
+  <div class="info">{{ usuario }} · {{ papel }} · {{ setores_display }}</div>
+  <a href="/SDCTratativas/logout">Sair</a>
+</header>
+
+<input id="busca" type="search" placeholder="Buscar por nº PC, nº SC ou fornecedor…">
+<div class="barra-filtro">
+  <label><input type="checkbox" id="so-acomp"> Só acompanhados</label>
+</div>
+<div id="resumo"></div>
+<div id="cards"></div>
+
+<div id="overlay" onclick="fecharDetalhe()"></div>
+<aside id="detalhe">
+  <button class="fechar" onclick="fecharDetalhe()">×</button>
+  <div id="det-conteudo"></div>
+</aside>
+<div id="toast" onclick="this.classList.remove('mostra')"></div>
+
+<script>
+const STATUS_COLORS = {{ css_status | tojson }};
+let PEDIDOS = [];
+let WATCH = new Set();
+let PAPEL = "{{ papel }}";
+
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = (s == null) ? "" : String(s);
+  return d.innerHTML;
+}
+
+function corStatus(st) { return STATUS_COLORS[st] || "#6C757D"; }
+
+/* Datas ISO (yyyy-mm-dd[ hh:mm]) -> padrao brasileiro dd/mm/aaaa[ hh:mm] */
+function dataBR(s) {
+  if (!s) return "";
+  const m = String(s).match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return String(s);
+  let out = `${m[3]}/${m[2]}/${m[1]}`;
+  const h = String(s).match(/[T ](\d{2}):(\d{2})/);
+  if (h) out += ` ${h[1]}:${h[2]}`;
+  return out;
+}
+
+function render(lista) {
+  const box = document.getElementById("cards");
+  document.getElementById("resumo").textContent =
+    lista.length + " pedido(s) — você vê apenas os pedidos do seu setor.";
+  if (!lista.length) {
+    box.innerHTML = '<div class="vazio">Nenhum pedido encontrado.</div>';
+    return;
+  }
+  const ordenada = [...lista].sort((a, b) =>
+    (WATCH.has(b.pc_number) ? 1 : 0) - (WATCH.has(a.pc_number) ? 1 : 0));
+  box.innerHTML = ordenada.map(p => `
+    <div class="card" style="border-left-color:${corStatus(p.fu_status)}">
+      <span class="estrela ${WATCH.has(p.pc_number) ? "" : "vazia"}"
+            title="${WATCH.has(p.pc_number) ? "Desacompanhar" : "Acompanhar"}"
+            onclick="toggleAcompanhar('${esc(p.pc_number)}', ${WATCH.has(p.pc_number) ? "false" : "true"})">${WATCH.has(p.pc_number) ? "★" : "☆"}</span>
+      <div class="c-head">
+        <div class="c-num">PC ${esc(p.pc_number)}</div>
+        ${p.sc_number ? `<div class="c-sc">${esc(p.sc_number)}</div>` : ""}
+      </div>
+      <div class="c-forn">${esc(p.supplier)}</div>
+      <hr class="c-div">
+      <div class="c-meta">
+        <div><span class="c-rot">Setor</span> ${esc(p.requested_sector)}</div>
+        <div><span class="c-rot">Centro de custo</span> ${esc(p.cost_center)}</div>
+        <div><span class="c-rot">Pedido em</span> ${esc(dataBR(p.pc_date))}</div>
+        <div><span class="c-rot">Último FU</span> ${esc(dataBR(p.last_fu)) || "—"}</div>
+        <div><span class="c-rot">Prometido para</span> ${esc(dataBR(p.promised_date)) || "—"}</div>
+      </div>
+      <div class="c-badges">
+        <span class="status" style="background:${corStatus(p.fu_status)}"
+              title="Status de follow-up">${esc(p.fu_status)}</span>
+        ${p.excel_status
+          ? `<span class="status plan" style="border-color:${corStatus(p.excel_status)}"
+                title="Status da planilha">Planilha: ${esc(p.excel_status)}</span>`
+          : ""}
+      </div>
+      <div class="c-acao">
+        <button class="btn" onclick="abrirDetalhe('${esc(p.pc_number)}')">
+          Detalhes</button>
+      </div>
+    </div>`).join("");
+}
+
+function aplicarFiltro() {
+  const t = document.getElementById("busca").value.toLowerCase().trim();
+  const soAcomp = document.getElementById("so-acomp").checked;
+  let lista = PEDIDOS;
+  if (soAcomp) lista = lista.filter(p => WATCH.has(p.pc_number));
+  if (t) lista = lista.filter(p =>
+    String(p.pc_number).toLowerCase().includes(t) ||
+    String(p.sc_number).toLowerCase().includes(t) ||
+    String(p.supplier).toLowerCase().includes(t));
+  render(lista);
+}
+
+async function carregar() {
+  const r = await fetch("/SDCTratativas/api/pedidos");
+  if (r.status === 401) { location.reload(); return; }
+  if (!r.ok) {
+    document.getElementById("cards").innerHTML =
+      '<div class="erro-api">Erro ao carregar os pedidos.</div>';
+    return;
+  }
+  const dados = await r.json();
+  PEDIDOS = dados.pedidos || [];
+  PAPEL = dados.papel || PAPEL;
+  WATCH = new Set(dados.acompanhados || []);
+  aplicarFiltro();
+}
+
+function fecharDetalhe() {
+  document.getElementById("detalhe").classList.remove("aberto");
+  document.getElementById("overlay").classList.remove("aberto");
+}
+
+async function abrirDetalhe(pc) {
+  const r = await fetch("/SDCTratativas/api/pedido/" + encodeURIComponent(pc));
+  if (r.status === 404) { alert("Pedido não encontrado para o seu setor."); return; }
+  if (r.status === 401) { location.reload(); return; }
+  if (!r.ok) { alert("Erro ao carregar o detalhe."); return; }
+  const d = await r.json();
+  const reg = d.registro || {};
+  const podeReceber = (d.papel === "almoxarifado");
+  const itens = (d.itens || []).map(i => `
+    <div class="item">
+      ${i.received
+        ? `<span class="ok">✓</span><span>${esc(i.item)}</span>
+           <span class="meta">(recebido por ${esc(i.received_by)} em
+           ${esc(dataBR(i.received_at))})</span>`
+        : podeReceber
+          ? `<button class="btn" onclick="receberItem(${i.id}, '${esc(reg.pc_number)}')">
+               Receber</button><span>${esc(i.item)}</span>`
+          : `<span>${esc(i.item)}</span>`}
+    </div>`).join("") || '<div class="item">Sem itens cadastrados.</div>';
+  const podeApagar = (h) =>
+    d.papel === "admin" ||
+    (h.entry_type === "comentario" &&
+     (h.user_windows || "").toLowerCase() ===
+     (d.usuario || "").toLowerCase());
+  const hist = (d.historico || []).map(h => {
+    const btnApagar = podeApagar(h)
+      ? `<button class="btn-apagar" title="Apagar esta entrada"
+           onclick="apagarEntrada(${h.id}, '${esc(reg.pc_number)}')">✕</button>`
+      : "";
+    if (h.entry_type === "comentario") {
+      return `<div class="msg">
+        <div class="msg-topo"><span class="quem">${esc(h.user_windows)}</span>
+          <span class="quando">${esc(dataBR(h.created_at))}${btnApagar}</span></div>
+        <div class="msg-corpo">${esc(h.observation)}</div>
+      </div>`;
+    }
+    return `<div class="hist">
+      <span class="quem">${esc(h.user_windows)}</span>
+      <span class="quando">${esc(dataBR(h.created_at))}${h.fu_status ? " · " + esc(h.fu_status) : ""}${btnApagar}</span>
+      <div class="obs">${esc(h.observation)}</div>
+    </div>`;
+  }).join("") || '<div class="hist">Sem histórico.</div>';
+  const btnAcomp = d.acompanhando
+    ? `<button class="btn sec" onclick="toggleAcompanhar('${esc(reg.pc_number)}', false)">★ Desacompanhar</button>`
+    : `<button class="btn sec" onclick="toggleAcompanhar('${esc(reg.pc_number)}', true)">☆ Acompanhar</button>`;
+
+  document.getElementById("det-conteudo").innerHTML = `
+    <h2>PC ${esc(reg.pc_number)} · SC ${esc(reg.sc_number)}</h2>
+    <div class="meta">${esc(reg.supplier)} · Setor: ${esc(reg.requested_sector)}
+      · CC: ${esc(reg.cost_center)}</div>
+    <div class="meta">Follow-up: <b>${esc(reg.fu_status)}</b> ·
+      Planilha: <b>${esc(reg.excel_status)}</b> ·
+      Prometido: ${esc(dataBR(reg.promised_date))}
+      &nbsp; ${btnAcomp}</div>
+    <h3>Itens</h3>${itens}
+    <h3>Histórico e comentários</h3>
+    <div id="lista-hist">${hist}</div>
+    <h3>Comentar</h3>
+    <textarea id="comentario" placeholder="Escreva um comentário para o setor de compras…"></textarea>
+    <div><button class="btn" onclick="enviarComentario('${esc(reg.pc_number)}')">
+      Enviar comentário</button></div>`;
+  document.getElementById("detalhe").classList.add("aberto");
+  document.getElementById("overlay").classList.add("aberto");
+}
+
+async function apagarEntrada(entryId, pc) {
+  if (!confirm("Apagar esta entrada do histórico?")) return;
+  let r;
+  try {
+    r = await fetch("/SDCTratativas/api/historico/" + entryId,
+                    { method: "DELETE" });
+  } catch (e) {
+    alert("Erro de conexão ao apagar: " + e);
+    return;
+  }
+  if (r.ok) { abrirDetalhe(pc); carregar(); return; }
+  let detalhe = "";
+  try { detalhe = (await r.json()).error || ""; } catch (_) {}
+  if (r.status === 401) alert("Sessão expirada. Saia e entre de novo.");
+  else if (r.status === 403) alert("Sem permissão para apagar esta entrada.");
+  else if (r.status === 404) alert("Entrada não encontrada (já apagada?).");
+  else alert("Não foi possível apagar (HTTP " + r.status + "). " + detalhe);
+}
+
+async function receberItem(itemId, pc) {
+  const r = await fetch("/SDCTratativas/api/item/" + itemId + "/receber",
+                        { method: "POST" });
+  if (r.status === 403) { alert("Seu papel não permite sinalizar recebimento."); return; }
+  if (!r.ok) { alert("Não foi possível sinalizar o item."); return; }
+  const d = await r.json();
+  if (d.pedido_encerrado) {
+    alert("Todos os itens recebidos — o pedido foi ENCERRADO.");
+  }
+  abrirDetalhe(pc);
+  carregar();
+}
+
+async function toggleAcompanhar(pc, seguir) {
+  const url = "/SDCTratativas/api/pedido/" + encodeURIComponent(pc) +
+              (seguir ? "/acompanhar" : "/desacompanhar");
+  const r = await fetch(url, { method: "POST" });
+  if (r.ok) {
+    if (seguir) WATCH.add(pc); else WATCH.delete(pc);
+    const detalheAberto =
+      document.getElementById("detalhe").classList.contains("aberto");
+    if (detalheAberto) abrirDetalhe(pc);
+    aplicarFiltro();
+  }
+}
+
+async function enviarComentario(pc) {
+  const campo = document.getElementById("comentario");
+  const texto = campo.value.trim();
+  if (!texto) return;
+  const body = new FormData();
+  body.append("texto", texto);
+  const r = await fetch("/SDCTratativas/api/pedido/" + encodeURIComponent(pc) +
+                        "/comentario", { method: "POST", body });
+  if (r.ok) { abrirDetalhe(pc); carregar(); }
+  else { alert("Não foi possível enviar o comentário."); }
+}
+
+// Notificacao em tempo real: escuta o /ws do SDC e avisa quando um
+// pedido acompanhado recebe tratativa.
+(function () {
+  try {
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    const ws = new WebSocket(proto + "://" + location.host + "/ws");
+    ws.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === "followup_updated" &&
+            WATCH.has(String(msg.pc_number))) {
+          const t = document.getElementById("toast");
+          t.textContent = "Pedido " + msg.pc_number +
+            " foi atualizado — clique para ver";
+          t.classList.add("mostra");
+          carregar();
+          setTimeout(() => t.classList.remove("mostra"), 10000);
+        }
+      } catch (e) { /* mensagem nao-JSON: ignora */ }
+    };
+  } catch (e) { /* sem websocket: o portal continua funcionando */ }
+})();
+
+document.getElementById("busca").addEventListener("input", aplicarFiltro);
+document.getElementById("so-acomp").addEventListener("change", aplicarFiltro);
+
+carregar();
+</script>
+</body>
+</html>
